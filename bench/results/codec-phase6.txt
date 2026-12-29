@@ -1,0 +1,20 @@
+hardware encoders: h264_nvenc/AV_HWDEVICE_TYPE_NONE, hevc_nvenc/AV_HWDEVICE_TYPE_NONE
+hardware decoders: h264/AV_HWDEVICE_TYPE_D3D11VA, hevc/AV_HWDEVICE_TYPE_D3D11VA, h264/AV_HWDEVICE_TYPE_NONE, hevc/AV_HWDEVICE_TYPE_NONE
+120 frames, quality 1, times in ms, Mbps at 60 FPS
+
+size       encoder          convert   encode  enc p95   decode  dec p95  dropped    Mbps
+1920x1080  VP8                 0.45     6.78     8.05     1.54     1.92        0     4.0
+1920x1080  VP9                 0.37     7.03    25.42     6.11    19.14       85     7.2
+1920x1080  AV1                 0.42     7.35    10.16     3.04     4.80        0     0.8
+1920x1080  h264_nvenc          0.33     1.78     2.85     2.34     4.32        0     7.6
+1920x1080  hevc_nvenc          0.29     1.51     2.15     1.71     2.41        0     4.0
+2560x1440  VP8                 0.75    11.19    12.69     2.41     2.88        0     5.9
+2560x1440  VP9                 0.57     8.25    35.80    10.75    30.65       94     9.9
+2560x1440  AV1                 0.78    12.86    18.95     5.85     8.75        0     1.3
+2560x1440  h264_nvenc          0.67     2.74     3.83     3.67     4.38        0     8.5
+2560x1440  hevc_nvenc          0.73     2.66     3.86     2.86     4.18        0     4.9
+3840x2160  VP8                 1.73     4.91    30.46    37.49    70.20      114    16.2
+3840x2160  VP9                 1.58    10.77    77.57    36.60    98.47      109    17.6
+3840x2160  AV1                 1.65    29.72    34.68    11.37    14.54        0     2.5
+3840x2160  h264_nvenc          1.54     5.49     6.92     7.44     8.23        0    11.9
+3840x2160  hevc_nvenc          1.51     3.59     4.99     5.40     6.44        0     9.0

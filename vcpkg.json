@@ -1,0 +1,92 @@
+{
+  "dependencies": [
+    {
+      "name": "aom",
+      "host": true
+    },
+    {
+      "name": "aom",
+      "host": false
+    },
+    {
+      "name": "libjpeg-turbo",
+      "host": true
+    },
+    {
+      "name": "libjpeg-turbo",
+      "host": false
+    },
+    {
+      "name": "libsodium",
+      "host": false,
+      "platform": "windows & arm64"
+    },
+    {
+      "name": "libvpx",
+      "host": true
+    },
+    {
+      "name": "libvpx",
+      "host": false
+    },
+    {
+      "name": "libyuv",
+      "host": true
+    },
+    {
+      "name": "libyuv",
+      "host": false
+    },
+    {
+      "name": "mfx-dispatch",
+      "host": true,
+      "platform": "windows & !uwp"
+    },
+    {
+      "name": "mfx-dispatch",
+      "host": false,
+      "platform": "windows & !uwp"
+    },
+    {
+      "name": "ffmpeg",
+      "host": true,
+      "features": [
+        {
+          "name": "amf",
+          "platform": "windows & !arm & static"
+        },
+        {
+          "name": "nvcodec",
+          "platform": "windows & !arm & static"
+        },
+        {
+          "name": "qsv",
+          "platform": "windows & !arm & static"
+        }
+      ],
+      "platform": "(windows | osx) & static"
+    }
+  ],
+  "vcpkg-configuration": {
+    "default-registry": {
+      "kind": "builtin",
+      "baseline": "9e593bb18ea69cc5095e012465dcd675a822ed0d"
+    },
+    "overlay-ports": [
+      "./res/vcpkg"
+    ],
+    "overlay-triplets": [
+      "./tools/vcpkg-triplets"
+    ]
+  },
+  "overrides": [
+    {
+      "name": "ffnvcodec",
+      "version": "12.1.14.0"
+    },
+    {
+      "name": "amd-amf",
+      "version": "1.4.35"
+    }
+  ]
+}

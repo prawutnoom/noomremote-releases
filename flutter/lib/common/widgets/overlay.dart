@@ -1,0 +1,401 @@
+import 'package:debounce_throttle/debounce_throttle.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_hbb/common.dart';
+import 'package:flutter_hbb/models/platform_model.dart';
+import 'package:get/get.dart';
+import 'package:provider/provider.dart';
+
+import '../../consts.dart';
+import '../../models/model.dart';
+
+/// floating buttons of back/home/recent actions for android
+class DraggableMobileActions extends StatelessWidget {
+  DraggableMobileActions(
+      {this.onBackPressed,
+      this.onRecentPressed,
+      this.onHomePressed,
+      this.onHidePressed,
+      required this.position,
+      required this.width,
+      required this.height,
+      required this.scale});
+
+  final double scale;
+  final DraggableKeyPosition position;
+  final double width;
+  final double height;
+  final VoidCallback? onBackPressed;
+  final VoidCallback? onHomePressed;
+  final VoidCallback? onRecentPressed;
+  final VoidCallback? onHidePressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Draggable(
+        position: position,
+        width: scale * width,
+        height: scale * height,
+        builder: (_, onPanUpdate) {
+          return GestureDetector(
+              onPanUpdate: onPanUpdate,
+              child: Card(
+                  color: Colors.transparent,
+                  shadowColor: Colors.transparent,
+                  child: Container(
+                    decoration: BoxDecoration(
+                        color: MyTheme.accent.withOpacity(0.4),
+                        borderRadius:
+                            BorderRadius.all(Radius.circular(15 * scale))),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: [
+                        IconButton(
+                            color: Colors.white,
+                            onPressed: onBackPressed,
+                            splashRadius: kDesktopIconButtonSplashRadius,
+                            icon: const Icon(Icons.arrow_back),
+                            iconSize: 24 * scale),
+                        IconButton(
+                            color: Colors.white,
+                            onPressed: onHomePressed,
+                            splashRadius: kDesktopIconButtonSplashRadius,
+                            icon: const Icon(Icons.home),
+                            iconSize: 24 * scale),
+                        IconButton(
+                            color: Colors.white,
+                            onPressed: onRecentPressed,
+                            splashRadius: kDesktopIconButtonSplashRadius,
+                            icon: const Icon(Icons.more_horiz),
+                            iconSize: 24 * scale),
+                        const VerticalDivider(
+                          width: 0,
+                          thickness: 2,
+                          indent: 10,
+                          endIndent: 10,
+                        ),
+                        IconButton(
+                            color: Colors.white,
+                            onPressed: onHidePressed,
+                            splashRadius: kDesktopIconButtonSplashRadius,
+                            icon: const Icon(Icons.keyboard_arrow_down),
+                            iconSize: 24 * scale),
+                      ],
+                    ),
+                  )));
+        });
+  }
+}
+
+class DraggableKeyPosition {
+  final String key;
+  Offset _pos;
+  late Debouncer<int> _debouncerStore;
+  DraggableKeyPosition(this.key)
+      : _pos = DraggablePositions.kInvalidDraggablePosition;
+
+  get pos => _pos;
+
+  _loadPosition(String k) {
+    final value = bind.getLocalFlutterOption(k: k);
+    if (value.isNotEmpty) {
+      final parts = value.split(',');
+      if (parts.length == 2) {
+        return Offset(double.parse(parts[0]), double.parse(parts[1]));
+      }
+    }
+    return DraggablePositions.kInvalidDraggablePosition;
+  }
+
+  load() {
+    _pos = _loadPosition(key);
+    _debouncerStore = Debouncer<int>(const Duration(milliseconds: 500),
+        onChanged: (v) => _store(), initialValue: 0);
+  }
+
+  update(Offset pos) {
+    _pos = pos;
+    _triggerStore();
+  }
+
+  // Adjust position to keep it in the screen
+  // Only used for desktop and web desktop
+  tryAdjust(double w, double h, double scale) {
+    final size = MediaQuery.of(Get.context!).size;
+    w = w * scale;
+    h = h * scale;
+    double x = _pos.dx;
+    double y = _pos.dy;
+    if (x + w > size.width) {
+      x = size.width - w;
+    }
+    final tabBarHeight = kDesktopRemoteTabBarHeight;
+    if (y + h > (size.height - tabBarHeight)) {
+      y = size.height - tabBarHeight - h;
+    }
+    if (x < 0) {
+      x = 0;
+    }
+    if (y < 0) {
+      y = 0;
+    }
+    if (x != _pos.dx || y != _pos.dy) {
+      update(Offset(x, y));
+    }
+  }
+
+  isInvalid() {
+    return _pos == DraggablePositions.kInvalidDraggablePosition;
+  }
+
+  _triggerStore() => _debouncerStore.value = _debouncerStore.value + 1;
+  _store() {
+    bind.setLocalFlutterOption(k: key, v: '${_pos.dx},${_pos.dy}');
+  }
+}
+
+class DraggablePositions {
+  static const kMobileActions = 'draggablePositionMobile';
+
+  static const kInvalidDraggablePosition = Offset(-999999, -999999);
+  final mobileActions = DraggableKeyPosition(kMobileActions);
+
+  load() {
+    mobileActions.load();
+  }
+}
+
+DraggablePositions draggablePositions = DraggablePositions();
+
+class Draggable extends StatefulWidget {
+  Draggable(
+      {Key? key,
+      this.checkKeyboard = false,
+      this.checkScreenSize = false,
+      required this.position,
+      required this.width,
+      required this.height,
+      required this.builder})
+      : super(key: key);
+
+  final bool checkKeyboard;
+  final bool checkScreenSize;
+  final DraggableKeyPosition position;
+  final double width;
+  final double height;
+  final Widget Function(BuildContext, GestureDragUpdateCallback) builder;
+
+  @override
+  State<StatefulWidget> createState() => _DraggableState();
+}
+
+class _DraggableState extends State<Draggable> {
+  bool _keyboardVisible = false;
+  double _saveHeight = 0;
+  double _lastBottomHeight = 0;
+
+  get position => widget.position.pos;
+
+  void onPanUpdate(DragUpdateDetails d) {
+    final offset = d.delta;
+    final size = MediaQuery.of(context).size;
+    double x = 0;
+    double y = 0;
+
+    if (position.dx + offset.dx + widget.width > size.width) {
+      x = size.width - widget.width;
+    } else if (position.dx + offset.dx < 0) {
+      x = 0;
+    } else {
+      x = position.dx + offset.dx;
+    }
+
+    if (position.dy + offset.dy + widget.height > size.height) {
+      y = size.height - widget.height;
+    } else if (position.dy + offset.dy < 0) {
+      y = 0;
+    } else {
+      y = position.dy + offset.dy;
+    }
+    setState(() {
+      widget.position.update(Offset(x, y));
+    });
+  }
+
+  checkScreenSize() {
+    // Ensure the draggable always stays within current screen bounds
+    widget.position.tryAdjust(widget.width, widget.height, 1);
+  }
+
+  checkKeyboard() {
+    final bottomHeight = MediaQuery.of(context).viewInsets.bottom;
+    final currentVisible = bottomHeight != 0;
+
+    // save
+    if (!_keyboardVisible && currentVisible) {
+      _saveHeight = position.dy;
+    }
+
+    // reset
+    if (_lastBottomHeight > 0 && bottomHeight == 0) {
+      setState(() {
+        widget.position.update(Offset(position.dx, _saveHeight));
+      });
+    }
+
+    // onKeyboardVisible
+    if (_keyboardVisible && currentVisible) {
+      final sumHeight = bottomHeight + widget.height;
+      final contextHeight = MediaQuery.of(context).size.height;
+      if (sumHeight + position.dy > contextHeight) {
+        final y = contextHeight - sumHeight;
+        setState(() {
+          widget.position.update(Offset(position.dx, y));
+        });
+      }
+    }
+
+    _keyboardVisible = currentVisible;
+    _lastBottomHeight = bottomHeight;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.checkKeyboard) {
+      checkKeyboard();
+    }
+    if (widget.checkScreenSize) {
+      checkScreenSize();
+    }
+    return Stack(children: [
+      Positioned(
+          top: position.dy,
+          left: position.dx,
+          width: widget.width,
+          height: widget.height,
+          child: widget.builder(context, onPanUpdate))
+    ]);
+  }
+}
+
+class QualityMonitor extends StatelessWidget {
+  final QualityMonitorModel qualityMonitorModel;
+  QualityMonitor(this.qualityMonitorModel);
+
+  TableRow _row(String name, String? value, [String unit = '']) => TableRow(
+        children: [
+          Text(translate(name), style: const TextStyle(color: MyTheme.muted))
+              .marginOnly(right: 16),
+          Text(value == null ? '-' : '$value$unit', textAlign: TextAlign.right),
+        ],
+      );
+
+  /// Which of the two computers leaves the work to its graphics card.
+  String? _hardware(QualityMonitorData data) {
+    String? side(String? used, String name) =>
+        used == null
+            ? null
+            : '${translate(name)} ${translate(used == 'true' ? 'On' : 'Off')}';
+    final sides = [
+      side(data.hardwareEncoder, 'Encode'),
+      side(data.hardwareDecoder, 'Decode'),
+    ].whereType<String>();
+    return sides.isEmpty ? null : sides.join(' / ');
+  }
+
+  @override
+  Widget build(BuildContext context) => ChangeNotifierProvider.value(
+      value: qualityMonitorModel,
+      child: Consumer<QualityMonitorModel>(builder: (context, model, child) {
+        if (!model.show) return const SizedBox.shrink();
+        final data = model.data;
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: MyTheme.background.withOpacity(0.8),
+            borderRadius: BorderRadius.circular(MyTheme.radius),
+          ),
+          child: DefaultTextStyle(
+            style: const TextStyle(
+              color: MyTheme.text,
+              fontSize: 12,
+              height: 1.5,
+              // Figures that change every second must not make the text move.
+              fontFeatures: [FontFeature.tabularFigures()],
+            ),
+            child: Table(
+              defaultColumnWidth: const IntrinsicColumnWidth(),
+              children: [
+                _row('FPS', data.fps),
+                _row('Ping', data.delay, ' ms'),
+                _row('Bitrate', data.targetBitrate, ' kb/s'),
+                _row('Speed', data.speed),
+                _row(
+                    'Codec',
+                    data.codecFormat == null
+                        ? null
+                        : '${data.codecFormat} ${data.chroma ?? ''}'.trim()),
+                _row('Hardware acceleration', _hardware(data)),
+                _row('Encode time', data.encodeMs, ' ms'),
+                _row('Decode time', data.decodeMs, ' ms'),
+                _row('Dropped frames', data.droppedFrames),
+              ],
+            ),
+          ),
+        );
+      }));
+}
+
+class BlockableOverlayState extends OverlayKeyState {
+  final _middleBlocked = false.obs;
+
+  VoidCallback? onMiddleBlockedClick; // to-do use listener
+
+  RxBool get middleBlocked => _middleBlocked;
+
+  void setMiddleBlocked(bool blocked) {
+    if (blocked != _middleBlocked.value) {
+      _middleBlocked.value = blocked;
+    }
+  }
+
+  void applyFfi(FFI ffi) {
+    ffi.dialogManager.setOverlayState(this);
+    onMiddleBlockedClick = () {
+      setMiddleBlocked(false);
+    };
+  }
+}
+
+class BlockableOverlay extends StatelessWidget {
+  final Widget underlying;
+  final List<OverlayEntry>? upperLayer;
+
+  final BlockableOverlayState state;
+
+  BlockableOverlay(
+      {required this.underlying, required this.state, this.upperLayer});
+
+  @override
+  Widget build(BuildContext context) {
+    final initialEntries = [
+      OverlayEntry(builder: (_) => underlying),
+
+      /// middle layer
+      OverlayEntry(
+          builder: (context) => Obx(() => Listener(
+              onPointerDown: (_) {
+                state.onMiddleBlockedClick?.call();
+              },
+              child: Container(
+                  color:
+                      state.middleBlocked.value ? Colors.transparent : null)))),
+    ];
+
+    if (upperLayer != null) {
+      initialEntries.addAll(upperLayer!);
+    }
+
+    /// set key
+    return Overlay(key: state.key, initialEntries: initialEntries);
+  }
+}

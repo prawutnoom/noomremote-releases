@@ -1,0 +1,46 @@
+{
+    "label":  "built-1.5.5",
+    "taken":  "2026-12-27T08:59:24",
+    "exe":  "C:\\Users\\Noom\\Desktop\\Noomdesk\\flutter\\build\\windows\\x64\\runner\\Release\\rustdesk.exe",
+    "firstRunMs":  404,
+    "medianWarmMs":  377,
+    "workingSetMB":  138.52000000000004,
+    "privateMB":  168.9,
+    "samples":  [
+                    {
+                        "Run":  1,
+                        "WindowMs":  404,
+                        "WorkingSetMB":  140.6,
+                        "PrivateMB":  165.9,
+                        "Threads":  168
+                    },
+                    {
+                        "Run":  2,
+                        "WindowMs":  411,
+                        "WorkingSetMB":  137.6,
+                        "PrivateMB":  167.5,
+                        "Threads":  169
+                    },
+                    {
+                        "Run":  3,
+                        "WindowMs":  475,
+                        "WorkingSetMB":  137.9,
+                        "PrivateMB":  173.4,
+                        "Threads":  169
+                    },
+                    {
+                        "Run":  4,
+                        "WindowMs":  377,
+                        "WorkingSetMB":  138.3,
+                        "PrivateMB":  169.6,
+                        "Threads":  169
+                    },
+                    {
+                        "Run":  5,
+                        "WindowMs":  365,
+                        "WorkingSetMB":  138.2,
+                        "PrivateMB":  168.1,
+                        "Threads":  169
+                    }
+                ]
+}

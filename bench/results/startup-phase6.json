@@ -1,0 +1,39 @@
+{
+    "label":  "s-p6",
+    "taken":  "2026-12-27T22:08:59",
+    "exe":  "C:\\Users\\Noom\\Desktop\\Noomdesk\\flutter\\build\\windows\\x64\\runner\\Release\\NoomRemote.exe",
+    "firstRunMs":  600,
+    "medianWarmMs":  290,
+    "workingSetMB":  118.275,
+    "privateMB":  144.5,
+    "samples":  [
+                    {
+                        "Run":  1,
+                        "WindowMs":  600,
+                        "WorkingSetMB":  117.8,
+                        "PrivateMB":  144,
+                        "Threads":  171
+                    },
+                    {
+                        "Run":  2,
+                        "WindowMs":  304,
+                        "WorkingSetMB":  118.7,
+                        "PrivateMB":  144.9,
+                        "Threads":  171
+                    },
+                    {
+                        "Run":  3,
+                        "WindowMs":  290,
+                        "WorkingSetMB":  118.2,
+                        "PrivateMB":  144.1,
+                        "Threads":  171
+                    },
+                    {
+                        "Run":  4,
+                        "WindowMs":  275,
+                        "WorkingSetMB":  118.4,
+                        "PrivateMB":  145,
+                        "Threads":  171
+                    }
+                ]
+}

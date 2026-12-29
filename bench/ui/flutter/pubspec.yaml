@@ -1,0 +1,11 @@
+name: ui_flutter
+description: The same page as the other samples, without the remote engine.
+publish_to: none
+version: 1.0.0
+environment:
+  sdk: ^3.5.0
+dependencies:
+  flutter:
+    sdk: flutter
+flutter:
+  uses-material-design: true

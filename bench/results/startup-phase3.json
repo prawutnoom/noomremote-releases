@@ -1,0 +1,32 @@
+{
+    "label":  "phase3",
+    "taken":  "2026-12-27T11:07:22",
+    "exe":  "C:\\Users\\Noom\\ndtools\\buildtree\\flutter\\build\\windows\\x64\\runner\\Release\\rustdesk.exe",
+    "firstRunMs":  730,
+    "medianWarmMs":  330,
+    "workingSetMB":  129.89999999999998,
+    "privateMB":  156,
+    "samples":  [
+                    {
+                        "Run":  1,
+                        "WindowMs":  730,
+                        "WorkingSetMB":  130.2,
+                        "PrivateMB":  155,
+                        "Threads":  201
+                    },
+                    {
+                        "Run":  2,
+                        "WindowMs":  330,
+                        "WorkingSetMB":  129.1,
+                        "PrivateMB":  154.3,
+                        "Threads":  201
+                    },
+                    {
+                        "Run":  3,
+                        "WindowMs":  336,
+                        "WorkingSetMB":  130.4,
+                        "PrivateMB":  158.7,
+                        "Threads":  201
+                    }
+                ]
+}

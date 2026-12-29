@@ -1,0 +1,19 @@
+diff --git a/packages/flutter_tools/lib/src/flutter_plugins.dart b/packages/flutter_tools/lib/src/flutter_plugins.dart
+index d154918e3d..8fc8b1f305 100644
+--- a/packages/flutter_tools/lib/src/flutter_plugins.dart
++++ b/packages/flutter_tools/lib/src/flutter_plugins.dart
+@@ -984,6 +984,14 @@ void _createPlatformPluginSymlinks(Directory symlinkDirectory, List<Object?>? pl
+     try {
+       link.createSync(path);
+     } on FileSystemException catch (e) {
++      // Noom Remote: without Developer Mode an unprivileged user cannot create a symlink
++      // (ERROR_PRIVILEGE_NOT_HELD), but can create a junction, which serves the same purpose here.
++      if (globals.platform.isWindows && e.osError?.errorCode == 1314) {
++        final String target = globals.fs.path.normalize(path);
++        if (globals.processManager.runSync(<String>['cmd', '/c', 'mklink', '/J', link.path, target]).exitCode == 0) {
++          continue;
++        }
++      }
+       handleSymlinkException(
+         e,
+         platform: globals.platform,

@@ -1,0 +1,123 @@
+# Builds Noom Remote for Mac: NoomRemote-mac-arm64.dmg and NoomRemote-mac-x86_64.dmg.
+#
+# tools/push-mac.sh sends the sources here, together with the generated Rust/Dart bridge, which is
+# not in the repository.
+name: Mac
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [mac]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: "3.24.5"
+  RUST_VERSION: "1.81"
+  VCPKG_COMMIT_ID: "9e593bb18ea69cc5095e012465dcd675a822ed0d"
+
+jobs:
+  build:
+    name: ${{ matrix.arch }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: arm64, os: macos-26 }
+          - { arch: x86_64, os: macos-26-intel }
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+
+      - name: Build tools
+        run: |
+          echo "VCPKG_ROOT=$HOME/vcpkg" >> "$GITHUB_ENV"
+          # Bindgen's. Homebrew would compile its own LLVM on the Intel machine, for hours.
+          echo "LIBCLANG_PATH=$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain/usr/lib" >> "$GITHUB_ENV"
+          command -v pkg-config || brew install pkg-config
+          # NASM 3 does not build aom.
+          curl -fsSLO https://www.nasm.us/pub/nasm/releasebuilds/2.16.03/macosx/nasm-2.16.03-macosx.zip
+          echo "0d29bcd8a5fc617333f4549c7c1f93d1866a4a0915c40359e0a8585bb1a5aa75  nasm-2.16.03-macosx.zip" | shasum -a 256 -c -
+          unzip -q nasm-2.16.03-macosx.zip
+          sudo mkdir -p /usr/local/bin
+          sudo cp nasm-2.16.03/nasm /usr/local/bin/nasm
+
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # v1
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+
+      - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # v2
+        with:
+          prefix-key: ${{ matrix.os }}
+          cache-on-failure: true
+
+      - id: vcpkg
+        uses: actions/cache/restore@6f8efc29b200d32929f49075959781ed54ec270c # v3
+        with:
+          path: ~/vcpkg/installed
+          key: vcpkg-${{ matrix.os }}-${{ hashFiles('vcpkg.json', 'res/vcpkg/**') }}
+
+      - name: C libraries
+        if: steps.vcpkg.outputs.cache-hit != 'true'
+        run: |
+          kept="$RUNNER_TEMP/vcpkg"
+          git clone -q --filter=blob:none https://github.com/microsoft/vcpkg "$kept"
+          git -C "$kept" checkout -q "$VCPKG_COMMIT_ID"
+          "$kept/bootstrap-vcpkg.sh" -disableMetrics
+          if ! VCPKG_ROOT="$kept" "$kept/vcpkg" install --x-install-root="$VCPKG_ROOT/installed"; then
+            find "$kept/buildtrees" -name "*-err.log" -size +0 -exec tail -n 40 {} +
+            exit 1
+          fi
+
+      # Right away, because they take an hour on the Intel machine and a later step may fail.
+      - if: steps.vcpkg.outputs.cache-hit != 'true'
+        uses: actions/cache/save@6f8efc29b200d32929f49075959781ed54ec270c # v3
+        with:
+          path: ~/vcpkg/installed
+          key: ${{ steps.vcpkg.outputs.cache-primary-key }}
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Flutter packages
+        run: |
+          cd "$(dirname "$(dirname "$(which flutter)")")"
+          # The cache keeps the Flutter that an earlier run patched.
+          git checkout -q -- packages
+          # As upstream does: https://github.com/flutter/flutter/issues/133533
+          sed -i '' 's/_setFramesEnabledState(false);/\/\/&/' packages/flutter/lib/src/scheduler/binding.dart
+          git apply "$GITHUB_WORKSPACE/.github/patches/flutter_3.24.4_dropdown_menu_enableFilter.diff"
+          cd "$GITHUB_WORKSPACE/flutter"
+          flutter pub get --enforce-lockfile
+
+      - name: Program
+        run: python3 build.py --hwcodec --unix-file-copy-paste
+
+      - name: Rust tests
+        run: cargo test --locked --release --lib --features hwcodec,unix-file-copy-paste
+
+      - name: Disk image
+        run: |
+          app=flutter/build/macos/Build/Products/Release/NoomRemote.app
+          "$app/Contents/MacOS/NoomRemote" --version
+          mkdir image
+          ditto "$app" image/NoomRemote.app
+          ln -s /Applications image/Applications
+          hdiutil create -volname "Noom Remote" -srcfolder image -format UDZO "NoomRemote-mac-${{ matrix.arch }}.dmg"
+          shasum -a 256 *.dmg
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: NoomRemote-mac-${{ matrix.arch }}
+          path: "*.dmg"
+          if-no-files-found: error

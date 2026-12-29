@@ -1,0 +1,46 @@
+{
+    "label":  "official-1.5.5",
+    "taken":  "2026-12-27T08:41:39",
+    "exe":  "C:\\Program Files\\RustDesk\\RustDesk.exe",
+    "firstRunMs":  1277,
+    "medianWarmMs":  479,
+    "workingSetMB":  143,
+    "privateMB":  173.9,
+    "samples":  [
+                    {
+                        "Run":  1,
+                        "WindowMs":  1277,
+                        "WorkingSetMB":  141.8,
+                        "PrivateMB":  170.5,
+                        "Threads":  201
+                    },
+                    {
+                        "Run":  2,
+                        "WindowMs":  479,
+                        "WorkingSetMB":  143.3,
+                        "PrivateMB":  174,
+                        "Threads":  201
+                    },
+                    {
+                        "Run":  3,
+                        "WindowMs":  471,
+                        "WorkingSetMB":  140.7,
+                        "PrivateMB":  172.4,
+                        "Threads":  201
+                    },
+                    {
+                        "Run":  4,
+                        "WindowMs":  751,
+                        "WorkingSetMB":  146.4,
+                        "PrivateMB":  179.4,
+                        "Threads":  201
+                    },
+                    {
+                        "Run":  5,
+                        "WindowMs":  549,
+                        "WorkingSetMB":  142.8,
+                        "PrivateMB":  173.2,
+                        "Threads":  201
+                    }
+                ]
+}

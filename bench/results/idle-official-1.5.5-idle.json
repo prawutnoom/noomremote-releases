@@ -1,0 +1,43 @@
+{
+    "label":  "official-1.5.5-idle",
+    "taken":  "2026-12-27T08:36:18",
+    "seconds":  30.2,
+    "processes":  3,
+    "cpuPctOneCore":  0.57,
+    "cpuPctOfMachine":  0.018,
+    "workingSetMB":  73.6,
+    "privateMB":  29.7,
+    "threads":  91,
+    "detail":  [
+                   {
+                       "Pid":  6840,
+                       "Session":  0,
+                       "CpuPctCore":  0.1,
+                       "WorkingSetMB":  17.5,
+                       "PrivateMB":  4.9,
+                       "Threads":  4,
+                       "Handles":  225,
+                       "CommandLine":  null
+                   },
+                   {
+                       "Pid":  9268,
+                       "Session":  1,
+                       "CpuPctCore":  0.26,
+                       "WorkingSetMB":  31.1,
+                       "PrivateMB":  15,
+                       "Threads":  52,
+                       "Handles":  425,
+                       "CommandLine":  null
+                   },
+                   {
+                       "Pid":  37684,
+                       "Session":  1,
+                       "CpuPctCore":  0.21,
+                       "WorkingSetMB":  25,
+                       "PrivateMB":  9.8,
+                       "Threads":  35,
+                       "Handles":  218,
+                       "CommandLine":  "\"C:\\Program Files\\RustDesk\\RustDesk.exe\" --tray"
+                   }
+               ]
+}
